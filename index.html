@@ -11,6 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link id="gf-link" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Noto+Serif+KR:wght@700;900&family=Rajdhani:wght@600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" />
 <link rel="stylesheet" href="styles.css" />
+<link rel="icon" type="image/svg+xml" href="favicon.svg" />
 </head>
 <body>
 <header class="nav">
@@ -208,10 +209,11 @@
       <h2>PC 앱 다운로드 · 설치</h2>
       <div class="card">
         <ol class="steps">
-          <li><strong>다운로드</strong> → <code>lol-coach-windows.zip</code> 압축을 풉니다.</li>
-          <li><strong>Python 설치</strong> (없을 때만): python.org에서 Python 3.10 이상 설치, <em>Add python.exe to PATH</em> 체크.</li>
-          <li><code>app\run.bat</code> 실행 → 로그인 화면 → <strong>3일 무료 체험 시작</strong> → 롤 게임을 시작하면 자동으로 붙습니다.</li>
+          <li><strong>다운로드</strong> → <code>LOLCoaching.exe</code> (Windows 실행 파일)을 받아 실행합니다. Python 설치 없이 바로 실행됩니다.</li>
+          <li><strong>처음 실행</strong> → Windows SmartScreen 경고가 뜨면 “추가 정보 → 실행”을 누릅니다(서명 없는 개인 빌드).</li>
+          <li><strong>3일 무료 체험 시작</strong> → 롤 게임을 시작하면 자동으로 붙습니다.</li>
         </ol>
+        <p class="small dim">※ 실행 파일(.exe) 빌드가 아직 준비되지 않았을 때는 자동으로 <code>lol-coach-windows.zip</code>(Python 3.10+ 필요, <code>app\run.bat</code> 실행)으로 연결됩니다.</p>
         <div class="btn-row">
           <button class="btn btn-primary js-download" type="button">PC 앱 다운로드 (Windows)</button>
           <span class="small dim" id="download-note"></span>
