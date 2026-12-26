@@ -576,12 +576,30 @@
     var n = el('download-note');
     if (n) n.textContent = note;
   }
+  var EXE_CACHE_KEY = 'lc_exe_release_v1';
+  function readExeCache() {
+    try {
+      var raw = localStorage.getItem(EXE_CACHE_KEY);
+      if (!raw) return null;
+      var c = JSON.parse(raw);
+      if (c && typeof c.t === 'number' && (Date.now() - c.t) < 10 * 60 * 1000) return !!c.ok;
+    } catch (e) { /* 저장소 접근 불가 시 캐시 없이 진행 */ }
+    return null;
+  }
+  function writeExeCache(ok) {
+    try { localStorage.setItem(EXE_CACHE_KEY, JSON.stringify({ ok: !!ok, t: Date.now() })); } catch (e) {}
+  }
   function checkExeRelease() {
     var repo = String(CFG.GITHUB_REPO || '').trim();
     if (!repo || !String(CFG.DOWNLOAD_URL || '').trim()) return;
+    var cached = readExeCache();
+    if (cached !== null) { dlState.checked = true; dlState.hasExe = cached; updateDownloadNote(); return; }
     fetch('https://api.github.com/repos/' + repo + '/releases/latest', { headers: { Accept: 'application/vnd.github+json' } })
       .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (doc) { dlState.checked = true; dlState.hasExe = hasExeAsset(doc); updateDownloadNote(); })
+      .then(function (doc) {
+        dlState.checked = true; dlState.hasExe = hasExeAsset(doc);
+        writeExeCache(dlState.hasExe); updateDownloadNote();
+      })
       .catch(function () { dlState.checked = true; dlState.hasExe = false; updateDownloadNote(); });
   }
   function doDownload() {
