@@ -1,0 +1,22 @@
+{
+  "product_id": "",
+  "purchase_url": "https://noirvault27.gumroad.com/l/linecoach",
+  "trial_days": 3,
+  "price_text": "3일 무료 체험 · 이후 월 15,000원",
+  "region": "kr",
+  "lockfile_path": "",
+  "company": "NoirVault",
+  "riot_api_key": "",
+  "llm_provider": "gemini",
+  "llm_api_key": "",
+  "llm_model": "gemini-2.5-flash",
+  "llm_base_url": "https://api.openai.com/v1",
+  "tts_volume": 100,
+  "voice_input": true,
+  "hotkeys": true,
+  "auth": {
+    "mode": "supabase",
+    "supabase_url": "https://oqrisbdjltjnrwaxbjxg.supabase.co",
+    "supabase_anon_key": "sb_publishable_64LbcKI5Q3Bmac4I90OvAw_RpGLWWjO"
+  }
+}

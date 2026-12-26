@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>LOL 코칭 — LoL 실시간 라인·한타 코치</title>
+<meta name="description" content="롤 PC 게임 화면 옆에서 쓰는 실시간 코치. 싸워라/참아라 판단, 예상 골드 차이, 오브젝트 타이머, 상성 픽·포지션·빌드 추천. 3일 무료 체험 · 이후 월 15,000원." />
+<!-- 디스플레이 폰트(무료 OFL): Cinzel(제목 라틴 세리프) · Noto Serif KR(제목 한글) · Rajdhani(숫자/배지) · Noto Sans KR(본문).
+     LoL 공식 폰트(Beaufort for LOL, Spiegel)는 라이엇 소유라 쓰지 않습니다. 차단/오프라인이면 Georgia/serif·맑은 고딕으로 폴백. -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link id="gf-link" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Noto+Serif+KR:wght@700;900&family=Rajdhani:wght@600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="#top"><span class="brand-mark">L</span> <span class="brand-name">LOL 코칭</span> <span class="brand-en">LINE COACH</span></a>
+    <nav class="nav-links">
+      <a href="#tools">픽·포지션</a>
+      <a href="#fight">싸워라/참아라</a>
+      <a href="#tier">팀 티어</a>
+      <a href="#pricing">요금제</a>
+      <a href="#guide">사용법</a>
+    </nav>
+    <button class="btn btn-primary btn-sm js-download" type="button">PC 앱 다운로드</button>
+  </div>
+</header>
+
+<main id="top">
+  <!-- 히어로 -->
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow">LoL PC 실시간 코치 · Windows 앱 + 웹 가이드</p>
+      <h1>지금 <span class="c-green">싸워라</span>, 아니면 <span class="c-red">참아라</span>.<br />롤이 직접 알려 주는 코치.</h1>
+      <p class="lead">게임 화면 위 작은 창 하나. 라인전 교환·킬각, 한타 구도, 예상 골드 차이, 오브젝트 타이머, 상성 픽과 서는 자리까지 — 라이엇 공식 <strong>Live Client Data API를 읽기만</strong> 해서 계산합니다. 메모리 읽기·스크립트·입력 주입 없음.</p>
+      <div class="hero-cta">
+        <button class="btn btn-primary js-download" type="button">PC 앱 다운로드 (Windows)</button>
+        <a class="btn btn-ghost" href="#trial">3일 무료 체험 시작</a>
+      </div>
+      <p class="price-pill" id="price-pill">3일 무료 체험 · 이후 월 15,000원</p>
+      <p class="small dim js-download-note" id="download-note-top"></p>
+    </div>
+  </section>
+
+  <!-- 도구: 챔프 선택 / 빌드 / 포지션 -->
+  <section id="tools" class="section">
+    <div class="wrap">
+      <h2>챔프 선택 가이드</h2>
+      <p class="sub">상대 챔프를 넣으면 <strong>상성 픽 · 서는 자리 · 빌드</strong>를 규칙 기반으로 알려 줍니다. (Data Dragon 태그 + 일반 상식 상성 표 · 통계 기반 승률 아님)</p>
+      <div class="card">
+        <div class="form-grid">
+          <label class="field"><span>내 챔프</span>
+            <input id="my-champ" list="champ-list" placeholder="예: 아리" autocomplete="off" />
+          </label>
+          <label class="field"><span>내 포지션</span>
+            <select id="my-role">
+              <option value="TOP">탑</option><option value="JUNGLE">정글</option><option value="MIDDLE" selected>미드</option><option value="BOTTOM">원딜</option><option value="UTILITY">서폿</option>
+            </select>
+          </label>
+          <label class="field span-2"><span>상대 1 (라인 상대)</span><input id="enemy-1" list="champ-list" placeholder="예: 제드" autocomplete="off" /></label>
+          <label class="field"><span>상대 2</span><input id="enemy-2" list="champ-list" placeholder="선택" autocomplete="off" /></label>
+          <label class="field"><span>상대 3</span><input id="enemy-3" list="champ-list" placeholder="선택" autocomplete="off" /></label>
+          <label class="field"><span>상대 4</span><input id="enemy-4" list="champ-list" placeholder="선택" autocomplete="off" /></label>
+          <label class="field"><span>상대 5</span><input id="enemy-5" list="champ-list" placeholder="선택" autocomplete="off" /></label>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" id="recommend-btn" type="button">추천 받기</button>
+          <button class="btn btn-ghost" id="recommend-clear" type="button">지우기</button>
+        </div>
+      </div>
+      <div class="grid-3">
+        <div class="card result"><h3>상성 추천 픽</h3><div id="counter-result" class="result-body muted">내 챔프와 상대를 입력하고 추천 받기를 누르세요.</div></div>
+        <div class="card result"><h3>서는 자리 (포지션)</h3><div id="stance-result" class="result-body muted">라인전 자리와 한타 스탠스가 여기에 나옵니다.</div></div>
+        <div class="card result"><h3>빌드 추천</h3><div id="build-result" class="result-body muted">상대 조합(AD/AP·탱커·회복형)에 맞는 방어템을 추천합니다.</div></div>
+      </div>
+      <p class="small dim">※ 상성 추천은 일반적으로 알려진 카운터 예시를 규칙으로 정리한 표입니다. 승률 통계·실시간 패치 데이터가 아닙니다.</p>
+    </div>
+  </section>
+
+  <!-- 싸워라/참아라 판단 -->
+  <section id="fight" class="section alt">
+    <div class="wrap">
+      <h2>지금 싸워라 / 지금은 참아라</h2>
+      <p class="sub">PC 앱이 게임 중 자동으로 하는 판단을 여기서는 직접 값을 넣어 미리 볼 수 있습니다. 라인전(1:1)과 한타(5:5)를 따로 판단합니다.</p>
+      <div class="grid-2">
+        <div class="card">
+          <h3>라인전 교환·킬각 (1:1)</h3>
+          <label class="field"><span>내 체력: <b id="lane-hp-val">80</b>%</span><input type="range" id="lane-hp" min="0" max="100" value="80" /></label>
+          <label class="field"><span>마나: <b id="lane-mana-val">70</b>%</span><input type="range" id="lane-mana" min="0" max="100" value="70" /></label>
+          <div class="form-grid">
+            <label class="field"><span>레벨 차 (나 − 상대)</span><input type="number" id="lane-level" min="-3" max="3" step="1" value="0" /></label>
+            <label class="field"><span>예상 골드 차 (나 − 상대)</span><input type="number" id="lane-gold" min="-3000" max="3000" step="50" value="0" /></label>
+          </div>
+          <div class="checks">
+            <label><input type="checkbox" id="lane-opp-dead" /> 상대 라이너 사망</label>
+            <label><input type="checkbox" id="lane-gank" /> 적 정글러 포착(30초 내)</label>
+            <label><input type="checkbox" id="lane-me-dead" /> 내가 사망</label>
+          </div>
+        </div>
+        <div class="card">
+          <h3>한타 구도 (팀 단위 5:5)</h3>
+          <div class="form-grid">
+            <label class="field"><span>우리 팀 생존</span><input type="number" id="team-my-alive" min="0" max="5" step="1" value="5" /></label>
+            <label class="field"><span>적 팀 생존</span><input type="number" id="team-enemy-alive" min="0" max="5" step="1" value="5" /></label>
+            <label class="field"><span>적 부활 남은 초(가장 긴)</span><input type="number" id="team-enemy-respawn" min="0" max="60" step="1" value="0" /></label>
+            <label class="field"><span>아군 부활 남은 초(가장 긴)</span><input type="number" id="team-ally-respawn" min="0" max="60" step="1" value="0" /></label>
+            <label class="field"><span>팀 예상 골드 차 (우리 − 적)</span><input type="number" id="team-gold" min="-10000" max="10000" step="100" value="0" /></label>
+            <label class="field"><span>다음 오브젝트</span>
+              <select id="obj-name"><option value="">없음</option><option value="드래곤">드래곤</option><option value="바론">바론</option><option value="전령">전령</option><option value="공허유충">공허유충</option></select>
+            </label>
+            <label class="field"><span>오브젝트 상태</span>
+              <select id="obj-mode"><option value="upcoming">곧 스폰</option><option value="spawned">방금 스폰됨</option></select>
+            </label>
+            <label class="field"><span>스폰까지 남은 초</span><input type="number" id="obj-secs" min="0" max="120" step="5" value="30" /></label>
+          </div>
+          <div class="checks">
+            <label><input type="checkbox" id="team-me-dead" /> 내가 사망</label>
+          </div>
+        </div>
+      </div>
+      <div class="btn-row"><button class="btn btn-primary" id="judge-btn" type="button">판단하기</button></div>
+      <div class="grid-2">
+        <div class="call-card" id="lane-card">
+          <div class="call-head">라인전 · 1:1</div>
+          <div class="call-row"><span class="badge gray" id="lane-badge">—</span><p id="lane-reason">판단하기를 누르세요.</p></div>
+        </div>
+        <div class="call-card" id="team-card">
+          <div class="call-head">한타 · 5:5</div>
+          <div class="call-row"><span class="badge gray" id="team-badge">—</span><p id="team-reason">판단하기를 누르세요.</p></div>
+        </div>
+      </div>
+      <p class="small dim">읽을 수 없는 값(적 현재 체력·위치·스킬 쿨다운)은 판단에 쓰지 않습니다. 앱에서는 내 체력·마나·레벨·아이템·사망 여부와 오브젝트 이벤트, '적 정글러 포착' 버튼만 사용합니다.</p>
+    </div>
+  </section>
+
+  <!-- 팀 티어 -->
+  <section id="tier" class="section">
+    <div class="wrap">
+      <h2>팀·상대 팀 티어 / MMR 추정</h2>
+      <p class="sub">Live Client Data에는 티어·MMR이 없습니다. Riot 공식 API(account-v1 → league-v4)로 10명의 티어·LP를 불러와 팀 평균 <strong>MMR 추정 점수</strong>(공식 아님)를 계산합니다. <strong>Riot API 키는 방문자 본인이 입력</strong>하며 저장되지 않습니다. 개발용 키는 24시간마다 만료됩니다.</p>
+      <div class="card">
+        <div class="form-grid">
+          <label class="field span-2"><span>Riot API 키 (개발용 키, 24시간 만료)</span>
+            <input id="riot-key" type="password" placeholder="RGAPI-..." autocomplete="off" />
+          </label>
+          <label class="field"><span>지역</span>
+            <select id="riot-region">
+              <option value="kr" selected>한국 (kr)</option><option value="jp">일본 (jp)</option><option value="na">북미 (na)</option>
+              <option value="euw">EUW</option><option value="eune">EUNE</option><option value="br">브라질</option><option value="tr">터키</option><option value="oce">오세아니아</option>
+            </select>
+          </label>
+        </div>
+        <div class="grid-2 tight">
+          <div><h4>우리 팀 (라이엇 ID: 이름#태그)</h4>
+            <input class="riot-id" data-team="mine" placeholder="예: Hide on bush#KR1" /><input class="riot-id" data-team="mine" placeholder="소환사 2" /><input class="riot-id" data-team="mine" placeholder="소환사 3" /><input class="riot-id" data-team="mine" placeholder="소환사 4" /><input class="riot-id" data-team="mine" placeholder="소환사 5" />
+          </div>
+          <div><h4>적 팀</h4>
+            <input class="riot-id" data-team="enemy" placeholder="적 1" /><input class="riot-id" data-team="enemy" placeholder="적 2" /><input class="riot-id" data-team="enemy" placeholder="적 3" /><input class="riot-id" data-team="enemy" placeholder="적 4" /><input class="riot-id" data-team="enemy" placeholder="적 5" />
+          </div>
+        </div>
+        <div class="btn-row"><button class="btn btn-primary" id="tier-btn" type="button">티어 불러오기</button></div>
+        <div id="tier-result" class="result-body muted">키를 넣고 불러오기를 누르면 팀별 평균 MMR 추정 점수와 티어가 여기에 표시됩니다.</div>
+        <p class="small dim">※ MMR은 Riot이 공개하지 않습니다. 여기 숫자는 티어·디비전·LP를 환산한 <strong>추정 점수</strong>(아이언 IV 0LP=0, 티어마다 +400, 디비전마다 +100, LP 1점=1점)일 뿐입니다. PC 앱에서는 게임 중 소환사 ID를 자동으로 읽어 같은 조회를 합니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 로그인/요금제 -->
+  <section id="pricing" class="section alt">
+    <div class="wrap">
+      <h2>요금제 · 로그인</h2>
+      <div class="grid-2">
+        <div class="card price-card">
+          <div class="plan">LOL 코칭 구독</div>
+          <div class="price">월 15,000원</div>
+          <p class="small">첫 3일 무료 체험 후 결제. 언제든 취소.</p>
+          <ul class="ticks">
+            <li>실시간 판단 카드 (라인전 1:1 / 한타 5:5)</li>
+            <li>오브젝트 타이머 · 예상 골드 차이</li>
+            <li>상성 픽 · 서는 자리 · 빌드 추천</li>
+            <li>음성 알림(TTS) · 음성 질문(Windows)</li>
+          </ul>
+          <a class="btn btn-primary" id="purchase-link" href="#" target="_blank" rel="noopener">구독하기 — 월 15,000원</a>
+        </div>
+        <div class="card" id="trial">
+          <h3>로그인 · 회원가입 <span id="auth-mode" class="small dim"></span></h3>
+          <div class="auth-fields">
+            <label class="field"><span>이메일</span><input id="auth-email" type="email" placeholder="you@example.com" autocomplete="off" /></label>
+            <label class="field"><span>라이선스 키 (구독 키)</span><input id="auth-key" type="text" placeholder="Gumroad에서 받은 키" autocomplete="off" /></label>
+            <label class="field"><span>비밀번호 (서버 로그인 시)</span><input id="auth-pw" type="password" placeholder="6자 이상" autocomplete="off" /></label>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" id="btn-login" type="button">로그인</button>
+            <button class="btn btn-ghost" id="btn-signup" type="button">회원가입</button>
+            <button class="btn btn-ghost" id="btn-logout" type="button">로그아웃</button>
+          </div>
+          <div id="auth-msg" class="result-body muted">서버 연결 상태를 확인하는 중…</div>
+          <p class="small dim">계정은 PC 앱에서는 이 PC에 저장됩니다(로컬 계정). 서버 로그인(Supabase Auth)을 켜면 어느 기기에서든 같은 계정을 쓸 수 있습니다.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 다운로드/설치 -->
+  <section id="download" class="section">
+    <div class="wrap">
+      <h2>PC 앱 다운로드 · 설치</h2>
+      <div class="card">
+        <ol class="steps">
+          <li><strong>다운로드</strong> → <code>lol-coach-windows.zip</code> 압축을 풉니다.</li>
+          <li><strong>Python 설치</strong> (없을 때만): python.org에서 Python 3.10 이상 설치, <em>Add python.exe to PATH</em> 체크.</li>
+          <li><code>app\run.bat</code> 실행 → 로그인 화면 → <strong>3일 무료 체험 시작</strong> → 롤 게임을 시작하면 자동으로 붙습니다.</li>
+        </ol>
+        <div class="btn-row">
+          <button class="btn btn-primary js-download" type="button">PC 앱 다운로드 (Windows)</button>
+          <span class="small dim" id="download-note"></span>
+        </div>
+        <p class="small dim">롤 클라이언트가 켜져 있으면 챔프 선택 단계에서 상대 픽을 읽어 상성 추천을 먼저 띄웁니다. 게임 중에는 <strong>읽기만</strong> 합니다 — 메모리·입력·매크로 없음.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 사용법/안내 -->
+  <section id="guide" class="section alt">
+    <div class="wrap">
+      <h2>사용법 · 알아 둘 점</h2>
+      <div class="grid-3">
+        <div class="card"><h3>게임 중</h3>
+          <ul class="ticks"><li>화면 위 작은 오버레이 창(항상 위)</li><li>초록 <b>싸워라</b> / 빨강 <b>참아라</b> / 노랑 <b>모여라</b> 배지</li><li>중요한 순간만 짧게 음성 안내</li><li>오른쪽 Ctrl을 누르고 말하면 음성 질문</li><li>적 정글러를 보면 '적 정글 포착' 버튼 (Ctrl+Alt+G)</li></ul>
+        </div>
+        <div class="card"><h3>읽을 수 없는 것</h3>
+          <ul class="ticks"><li>적 현재 체력·마나, 적 위치</li><li>적 스킬 쿨다운</li><li>적 미사용 골드(→ 예상 골드 차이는 오차 ±500)</li><li>공허유충 처치 여부</li></ul>
+        </div>
+        <div class="card"><h3>음성 대화</h3>
+          <ul class="ticks"><li>기본: 규칙 기반 Q&amp;A (키 없이 동작)</li><li>선택: Gemini API 키 또는 OpenAI 호환 base_url을 PC 앱 설정에 넣으면 AI 대화</li><li>웹에서는 음성 대화를 지원하지 않습니다 (PC 앱에서 마이크 권한/인식 사용)</li></ul>
+        </div>
+      </div>
+      <div class="card legal">
+        <p class="small">LOL 코칭 (LineCoach) isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</p>
+        <p class="small dim">챔피언·아이템 이름과 수치는 Riot Games의 Data Dragon(공개 CDN) 한국어 데이터(v16.24.1)를 사용합니다. 읽기 전용 Riot 공식 Live Client Data API / Riot API만 사용하며, 게임 클라이언트 메모리·입력 주입·자동 조작 기능은 포함하지 않습니다.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div><strong class="brand-name">LOL 코칭</strong> <span class="dim">LineCoach</span> · 3일 무료 체험 · 이후 월 15,000원</div>
+    <div class="small dim" id="footer-note">계정은 PC 앱에서 이 PC에 저장됩니다(로컬 계정) · 서버 로그인은 Supabase 설정 시 켜짐</div>
+  </div>
+</footer>
+
+<datalist id="champ-list"></datalist>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="config.js"></script>
+<script src="data/champions.js"></script>
+<script src="data/items.js"></script>
+<script src="data/counters.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
